@@ -1,22 +1,35 @@
-from search_algorithms import recursive_binary_search, iterative_binary_search,sequential_search
+from search_algorithms import recursive_binary_search, iterative_binary_search, sequential_search
 import random
+import time
 
-arr = [random.randint(1, 100) for _ in range(20)]
-arr = sorted(arr)
-target = random.choice(arr) if random.random() < 0.5 else 999
+dataSize = [5000, 50000, 100000, 150000, 1000000]
+for N in dataSize:
+    SumRBS = 0
+    SumIBS = 0
+    SumSeqS = 0
 
-#Recursive Binary
-index = recursive_binary_search(arr, target, 0, len(arr) - 1)
-print(f"Recursive Binary Search: {target} found at index {index}" if index != -1 
-      else f"Recursive Binary Search: {target} not found")
+    for _ in range(10):
+        arr = sorted([random.randint(1, 1000000) for _ in range(N)])
+        target = random.randint(1, 1000000)
 
-#Iterative Binary
-index = iterative_binary_search(arr, target)
-print(f"Iterative Binary Search: {target} found at index {index}" if index != -1 
-      else f"Iterative Binary Search: {target} not found")
+        #recursive binary
+        start = time.perf_counter()
+        recursive_binary_search(arr, target, 0, len(arr) - 1)
+        SumRBS += (time.perf_counter() - start) * 1_000_000
 
-#sequential
-index = sequential_search(arr, target)
-print(f"Sequential Search: {target} found at index {index}" if index != -1 
-      else f"Sequential Search: {target} not found")
+        #iterative binary
+        start = time.perf_counter()
+        iterative_binary_search(arr, target)
+        end = time.perf_counter()
+        SumIBS += (end - start) * 1_000_000
 
+        #sequential
+        start = time.perf_counter()
+        sequential_search(arr, target)
+        end = time.perf_counter()
+        SumSeqS += (end - start) * 1_000_000
+
+    print(f"N = {N}")
+    print(f"Average Recursive Binary Search time: {SumRBS / 10:.2f} μs")
+    print(f"Average Iterative Binary Search time: {SumIBS / 10:.2f} μs")
+    print(f"Average Sequential Search time: {SumSeqS / 10:.2f} μs")
